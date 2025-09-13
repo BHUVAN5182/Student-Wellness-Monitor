@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Wellness Monitor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #6b8cbc;
+            --accent: #ff9e44;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f4f8;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 2rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        
+        nav a:hover, nav a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .main-content {
+            padding: 2rem 0;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .user-profile {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 10px;
+        }
+        
+        .stats {
+            margin: 20px 0;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .content-area {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .mood-check {
+            text-align: center;
+        }
+        
+        .mood-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .mood-subtitle {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .mood-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .mood-option {
+            cursor: pointer;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            width: 80px;
+        }
+        
+        .mood-option:hover {
+            background: #f0f4f8;
+            transform: translateY(-5px);
+        }
+        
+        .mood-option.active {
+            background: #e6f2ff;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .mood-icon {
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .mood-text {
+            font-size: 0.9rem;
+        }
+        
+        .mood-input {
+            margin: 20px 0;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: none;
+            height: 100px;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+        
+        .insights {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .recommendations {
+            margin-top: 20px;
+        }
+        
+        .recommendation-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .recommendation-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--info);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .history {
+            margin-top: 20px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .history-mood {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .mood-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+        
+        .mood-1 { background: var(--danger); }
+        .mood-2 { background: var(--warning); }
+        .mood-3 { background: var(--info); }
+        .mood-4 { background: var(--success); }
+        .mood-5 { background: #8fd3a4; }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1rem 0;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .insights {
+                grid-template-columns: 1fr;
+            }
+            
+            .mood-options {
+                flex-wrap: wrap;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            nav ul {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <h1>Student Wellness Monitor</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active">Dashboard</a></li>
+                        <li><a href="#">Trends</a></li>
+                        <li><a href="#">Resources</a></li>
+                        <li><a href="#">Settings</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container main-content">
+        <div class="dashboard">
+            <div class="sidebar">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h2>BHUVAN CHANDRA</h2>
+                    <p>Computer Science Student</p>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <span>Current Streak</span>
+                        <strong>7 days</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Weekly Avg</span>
+                        <strong>4.1/ 5</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Last Check-in</span>
+                        <strong>Yesterday</strong>
+                    </div>
+                </div>
+                
+                <div class="quote">
+                    <p><i class="fas fa-quote-left"></i> Taking time for your mental health is a sign of strength, not weakness.</p>
+                </div>
+            </div>
+            
+            <div class="content-area">
+                <div class="card mood-check">
+                    <h2 class="mood-title">How are you feeling today?</h2>
+                    <p class="mood-subtitle">Select the mood that best represents your current state</p>
+                    
+                    <div class="mood-options">
+                        <div class="mood-option" data-value="1">
+                            <div class="mood-icon">😢</div>
+                            <div class="mood-text">Very Sad</div>
+                        </div>
+                        <div class="mood-option" data-value="2">
+                            <div class="mood-icon">😕</div>
+                            <div class="mood-text">Sad</div>
+                        </div>
+                        <div class="mood-option" data-value="3">
+                            <div class="mood-icon">😐</div>
+                            <div class="mood-text">Neutral</div>
+                        </div>
+                        <div class="mood-option" data-value="4">
+                            <div class="mood-icon">🙂</div>
+                            <div class="mood-text">Good</div>
+                        </div>
+                        <div class="mood-option" data-value="5">
+                            <div class="mood-icon">😄</div>
+                            <div class="mood-text">Great</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mood-input">
+                        <textarea placeholder="Optional: Share more about how you're feeling or what's affecting your mood today..."></textarea>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="submitMood">Submit Check-in</button>
+                </div>
+                
+                <div class="insights">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Mood Trends</div>
+                            <select id="timeRange">
+                                <option value="week">Last Week</option>
+                                <option value="month">Last Month</option>
+                                <option value="semester">This Semester</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="moodChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Sentiment Analysis</div>
+                        </div>
+                        <div class="sentiment-score">
+                            <div style="text-align: center; font-size: 2rem; margin: 20px 0;">
+                                <span style="color: var(--success);">72%</span>
+                            </div>
+                            <p style="text-align: center;">Overall Positive Sentiment</p>
+                        </div>
+                        <div class="recommendations">
+                            <div class="recommendation-item">
+                                <div class="recommendation-icon">
+                                    <i class="fas fa-walking"></i>
+                                </div>
+                                <div>
+                                    <h4>Take a walk outside</h4>
+                                    <p>You mentioned feeling stressed about exams</p>
+                                </div>
+                            </div>
+                            <div class="recommendation-item">
+                                <div class="recommendation-icon">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div>
+                                    <h4>Study break technique</h4>
+                                    <p>Try the Pomodoro technique for better focus</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card history">
+                    <div class="card-header">
+                        <div class="card-title">Recent Check-ins</div>
+                    </div>
+                    <div class="history-list">
+                        <div class="history-item">
+                            <div class="history-mood">
+                                <div class="mood-indicator mood-4"></div>
+                                <div>Good</div>
+                            </div>
+                            <div>Finished my project ahead of schedule</div>
+                            <div>Yesterday</div>
+                        </div>
+                        <div class="history-item">
+                            <div class="history-mood">
+                                <div class="mood-indicator mood-3"></div>
+                                <div>Neutral</div>
+                            </div>
+                            <div>Busy day with classes</div>
+                            <div>2 days ago</div>
+                        </div>
+                        <div class="history-item">
+                            <div class="history-mood">
+                                <div class="mood-indicator mood-2"></div>
+                                <div>Sad</div>
+                            </div>
+                            <div>Struggling with assignment deadline</div>
+                            <div>3 days ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Student Wellness Monitor &copy; 2023 | Supporting student mental health</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mood selection
+            const moodOptions = document.querySelectorAll('.mood-option');
+            let selectedMood = null;
+            
+            moodOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    moodOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedMood = this.getAttribute('data-value');
+                });
+            });
+            
+            // Mood submission
+            document.getElementById('submitMood').addEventListener('click', function() {
+                if (!selectedMood) {
+                    alert('Please select a mood before submitting.');
+                    return;
+                }
+                
+                const note = document.querySelector('textarea').value;
+                alert(`Thank you for your check-in! Mood: ${selectedMood}${note ? '\nNote: ' + note : ''}`);
+                
+                // Reset form
+                moodOptions.forEach(opt => opt.classList.remove('active'));
+                document.querySelector('textarea').value = '';
+                selectedMood = null;
+                
+                // In a real app, we would send this data to a server
+            });
+            
+            // Mood chart
+            const ctx = document.getElementById('moodChart').getContext('2d');
+            const moodChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Mood Level',
+                        data: [3, 2, 4, 4, 5, 3, 4],
+                        backgroundColor: 'rgba(74, 111, 165, 0.2)',
+                        borderColor: 'rgba(74, 111, 165, 1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointBackgroundColor: 'rgba(74, 111, 165, 1)',
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 1,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    const moods = {
+                                        1: 'Very Sad',
+                                        2: 'Sad',
+                                        3: 'Neutral',
+                                        4: 'Good',
+                                        5: 'Great'
+                                    };
+                                    return moods[value];
+                                }
+                            }
+                        }
+                    },
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+            
+            // Time range selector
+            document.getElementById('timeRange').addEventListener('change', function() {
+                // In a real app, this would fetch different data based on the selected range
+                alert(`Loading data for: ${this.options[this.selectedIndex].text}`);
+            });
+        });
+    </script>
+</body>
+</html>
